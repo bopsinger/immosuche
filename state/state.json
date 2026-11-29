@@ -93,6 +93,7 @@
 "standard|1588|3|8810": 1794654807.6014493,
 "standard|1750|4|8810": 1794836326.535194,
 "standard|1880|3.5|8810": 1795791861.523586,
+"standard|1897|3|8038": 1795961715.7327,
 "standard|1900|3.5|8810": 1795098398.5556889,
 "standard|1950|3.5|8706": 1795791861.523586,
 "standard|1971|3.5|8804": 1794654807.6014493,
@@ -325,6 +326,7 @@
 "standard|flatfox:86585358": 1795791861.523586,
 "standard|flatfox:86587279": 1795791861.523586,
 "standard|flatfox:86589633": 1795875111.1877706,
+"standard|flatfox:86590699": 1795961715.7327,
 "v9dffa|flatfox:86229847": 1794654152.3531137,
 "v9dffa|flatfox:86259496": 1794654152.3531137,
 "v9dffa|flatfox:86310299": 1794654152.3531137,
@@ -352,13 +354,13 @@
 "postfach": {},
 "postfach_status": {
 "fehler": "",
-"geprueft": 1795875111.1877706,
+"geprueft": 1795961715.7327,
 "ok": true
 },
 "suchen": {
 "standard": {
-"letzte_mail": "2026-11-28T14:11+00:00",
-"letzte_mail_anzahl": 2
+"letzte_mail": "2026-11-29T14:15+00:00",
+"letzte_mail_anzahl": 1
 },
 "v9dffa": {
 "letzte_mail": "2026-11-14T11:02+00:00",
@@ -513,6 +515,7 @@
 "flatfox:86453866",
 "flatfox:86454520",
 "flatfox:86455534",
+"flatfox:86457106",
 "flatfox:86457151",
 "flatfox:86457232",
 "flatfox:86458607",
@@ -828,7 +831,12 @@
 "flatfox:86589766",
 "flatfox:86589842",
 "flatfox:86589997",
-"flatfox:86590097"
+"flatfox:86590097",
+"flatfox:86590149",
+"flatfox:86590618",
+"flatfox:86590703",
+"flatfox:86590947",
+"flatfox:86590976"
 ]
 }
 }
