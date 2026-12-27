@@ -230,6 +230,8 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
         <div class="schritt">
           <span class="hinweis">Muss haben (nur Inserate, die das ausdrücklich angeben):</span>
           <div class="zeile" id="edMerkmale"></div>
+          <span class="hinweis" style="margin-top:6px">Lage im Haus:</span>
+          <div class="zeile"><button class="chip" id="k_kein_eg" aria-pressed="false">Kein Erdgeschoss</button></div>
           <span class="hinweis" style="margin-top:6px">Ausschliessen, wenn im Inserat vorkommt (durch Komma getrennt):</span>
           <input type="text" id="k_ausschluss">
         </div>
@@ -328,11 +330,12 @@ function kurzKriterien(s) {
   if (s.zimmer_min != null || s.zimmer_max != null) t.push(s.zimmer_max != null ? `${s.zimmer_min ?? 1}–${s.zimmer_max} Zi.` : `ab ${s.zimmer_min} Zi.`);
   if (s.flaeche_min != null) t.push(`ab ${s.flaeche_min} m²`);
   if ((s.merkmale_pflicht || []).length) t.push(s.merkmale_pflicht.map((m) => MERKMALE[m] || m).join(", "));
+  if (s.kein_eg) t.push("kein EG");
   return t.join(" · ");
 }
 const orteText = (s) => (s.orte || []).map((o) => `${ortName(o.name)} (${km(o.umkreis_km)})`).join(", ") || "noch kein Gebiet";
 const empfMasken = (s) => (s.empfaenger || []).map((e) => typeof e === "string" ? maskieren(e) : e.maske || "•••");
-const versandZeit = () => (z.daten && z.daten.zeit) || "06:17";
+const versandZeit = () => (z.daten && z.daten.zeit) || "15:00";
 function empfText(s) {
   const m = empfMasken(s);
   return m.length ? m.join(", ") : `${((z.daten || {}).standard_empfaenger || []).join(", ") || "Standardadresse"} (Standard)`;
@@ -611,7 +614,7 @@ const neueId = () => Math.random().toString(36).slice(2, 8);
 function editorOeffnen(id, gebiet = null) {
   const vorlage = id ? kopie(z.suchen.find((s) => s.id === id)) : { id: neueId(), name: "", aktiv: true, empfaenger: [],
     angebot: "RENT", kategorien: ["APARTMENT"], orte: [], preis_min: null, preis_max: null, zimmer_min: null, zimmer_max: null,
-    flaeche_min: null, flaeche_max: null, merkmale_pflicht: [], ausschluss_woerter: AUSSCHLUSS.slice() };
+    flaeche_min: null, flaeche_max: null, merkmale_pflicht: [], kein_eg: false, ausschluss_woerter: AUSSCHLUSS.slice() };
   for (const f of FELDER) if (!(f in vorlage)) vorlage[f] = null;
   if (gebiet) { vorlage.orte.push({ ...gebiet, lat: +(+gebiet.lat).toFixed(6), lon: +(+gebiet.lon).toFixed(6) }); if (!vorlage.name) vorlage.name = gebiet.name; }
   z.ed = { neu: !id, s: vorlage, start: JSON.stringify(vorlage), neueEmails: [], entwurf: null, nameGesetzt: !!vorlage.name && !!id };
@@ -637,6 +640,8 @@ function editorFuellen() {
     b.onclick = () => { const m = new Set(s.merkmale_pflicht || []); m.has(k) ? m.delete(k) : m.add(k); s.merkmale_pflicht = [...m]; b.setAttribute("aria-pressed", m.has(k)); edGeaendert(); };
     mb.appendChild(b);
   }
+  const eg = $("k_kein_eg"); eg.setAttribute("aria-pressed", !!s.kein_eg);
+  eg.onclick = () => { s.kein_eg = !s.kein_eg; eg.setAttribute("aria-pressed", s.kein_eg); edGeaendert(); };
   gebieteListe(); empfaengerListe(); edGeaendert();
 }
 function gebieteListe() {
@@ -780,7 +785,7 @@ async function verschluesseln(text) {
 function yamlAlle(liste) {
   const j = (x) => JSON.stringify(x ?? null);
   const teile = liste.map((s) => {
-    const k = ["id", "name", "aktiv", "empfaenger", "angebot", "kategorien", "orte", ...FELDER, "merkmale_pflicht", "ausschluss_woerter"];
+    const k = ["id", "name", "aktiv", "empfaenger", "angebot", "kategorien", "orte", ...FELDER, "merkmale_pflicht", "kein_eg", "ausschluss_woerter"];
     const orte = (s.orte || []).map((o) => ({ name: o.name, lat: o.lat, lon: o.lon, umkreis_km: o.umkreis_km }));
     const w = { ...s, orte, aktiv: s.aktiv !== false };
     return k.filter((f) => w[f] !== undefined).map((f, i) => `${i ? "    " : "  - "}${f}: ${j(w[f])}`).join("\n");

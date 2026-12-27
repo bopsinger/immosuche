@@ -2,7 +2,10 @@ name: Tägliche Immobiliensuche
 
 on:
   schedule:
-    - cron: "17 5 * * *"   # täglich 05:17 UTC (06:17 Winterzeit / 07:17 Sommerzeit)
+    # GitHub rechnet in UTC. Damit es das ganze Jahr 15 Uhr Schweizer Zeit ist, gibt es zwei Zeitpunkte;
+    # der Schritt «Zeit prüfen» lässt jeweils nur den passenden laufen.
+    - cron: "0 13 * * *"   # 15:00 Sommerzeit (MESZ)
+    - cron: "0 14 * * *"   # 15:00 Winterzeit (MEZ)
   workflow_dispatch:       # manuell auslösbar unter "Actions"
   push:                    # neue Suche von der Karte sofort ausführen
     branches: [main]
@@ -20,13 +23,28 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
+      - name: Zeit prüfen
+        id: zeit
+        run: |
+          versatz=$(TZ=Europe/Zurich date +%z)
+          los=ja
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            if [ "${{ github.event.schedule }}" = "0 13 * * *" ] && [ "$versatz" != "+0200" ]; then los=nein; fi
+            if [ "${{ github.event.schedule }}" = "0 14 * * *" ] && [ "$versatz" != "+0100" ]; then los=nein; fi
+          fi
+          echo "los=$los" >> "$GITHUB_OUTPUT"
+          echo "Schweizer Zeit: $(TZ=Europe/Zurich date '+%H:%M %z'), Lauf: $los"
       - uses: actions/checkout@v4
+        if: steps.zeit.outputs.los == 'ja'
       - uses: actions/setup-python@v5
+        if: steps.zeit.outputs.los == 'ja'
         with:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements.txt
+        if: steps.zeit.outputs.los == 'ja'
       - name: Suche ausführen und Mail senden
+        if: steps.zeit.outputs.los == 'ja'
         env:
           MAIL_USER: ${{ secrets.MAIL_USER }}
           MAIL_PASSWORD: ${{ secrets.MAIL_PASSWORD }}
@@ -35,10 +53,10 @@ jobs:
           SMTP_HOST: ${{ secrets.SMTP_HOST || 'smtp.gmail.com' }}
           SMTP_PORT: ${{ secrets.SMTP_PORT || '465' }}
           IMAP_HOST: ${{ secrets.IMAP_HOST || 'imap.gmail.com' }}
-          VERSAND_ZEIT: "06:17"
+          VERSAND_ZEIT: "15:00"
         run: python -m immosuche
       - name: Zustand speichern
-        if: always()
+        if: always() && steps.zeit.outputs.los == 'ja'
         run: |
           git config user.name "immosuche-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

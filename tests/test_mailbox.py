@@ -74,3 +74,10 @@ def test_empfaenger(tmp_path):
     s = {"id": "a", "empfaenger": [{"maske": "a•••@b•••.ch", "geheim": schluessel.verschluesseln(pem, "anna@beispiel.ch")}]}
     assert empfaenger_von(s, priv, ["std@x.ch"]) == (["anna@beispiel.ch"], ["a•••@b•••.ch"])
     assert empfaenger_von({"id": "b", "empfaenger": []}, priv, ["std@x.ch"]) == (["std@x.ch"], ["s•••@x•••.ch"])
+
+
+def test_kein_eg():
+    from immosuche.flatfox import ist_eg
+    assert ist_eg(0, "") and ist_eg(-1, "") and not ist_eg(2, "Gartenwohnung")
+    assert ist_eg(None, "Schöne 3.5-Zimmer-Wohnung im EG") and ist_eg(None, "Gartenwohnung mit Sitzplatz")
+    assert ist_eg(None, "Wohnung im Hochparterre") and not ist_eg(None, "Helle Dachwohnung") and not ist_eg(None, "Wegweiser")

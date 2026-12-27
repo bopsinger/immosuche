@@ -174,6 +174,8 @@ def postfach_passt(l: Listing, crit: dict) -> bool:
                    flatfox.distance_km(o["lat"], o["lon"], l.lat, l.lon) <= float(o.get("umkreis_km", 3)) + spiel
                    for o in crit.get("orte") or []):
             return False
+    if crit.get("kein_eg") and flatfox.ist_eg(None, l.title):
+        return False
     titel = (l.title or "").lower()
     if any(re.search(r"(?<!\w)" + re.escape(w.lower()), titel) for w in crit.get("ausschluss_woerter") or []):
         return False
@@ -352,7 +354,7 @@ def main() -> int:
                         "letzte_mail": ts_iso(p.get("letzte_mail")), "mails": p.get("mails", 0),
                         "inserate_gesamt": p.get("inserate", 0), "pflicht": dom in PFLICHT})
     daten = {
-        "stand": ts_iso(jetzt), "quelle": quelle, "zeit": os.environ.get("VERSAND_ZEIT", "06:17"),
+        "stand": ts_iso(jetzt), "quelle": quelle, "zeit": os.environ.get("VERSAND_ZEIT", "15:00"),
         "standard_empfaenger": [maskieren(a) for a in standard],
         "postfach": {"adresse": maskieren(user) if user else "", "ok": ps.get("ok", False),
                      "geprueft": ts_iso(ps.get("geprueft")), "fehler": ps.get("fehler", "")},

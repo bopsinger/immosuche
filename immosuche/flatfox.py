@@ -97,6 +97,19 @@ def to_listing(d: dict) -> Listing:
     return l
 
 
+EG_TITEL = re.compile(r"(?<!\w)(?:EG|(?i:erdgeschoss|parterre|hochparterre|gartengeschoss|gartenwohnung|souterrain))(?!\w)")
+
+
+def ist_eg(stockwerk, titel: str) -> bool:
+    """Erdgeschoss oder tiefer: Stockwerk 0 oder kleiner; ohne Angabe entscheidet der Titel."""
+    if stockwerk is not None:
+        try:
+            return int(stockwerk) <= 0
+        except (TypeError, ValueError):
+            pass
+    return bool(EG_TITEL.search(titel or ""))
+
+
 def matches(d: dict, crit: dict) -> bool:
     if d.get("status") != "act" or d.get("reserved"):
         return False
@@ -117,6 +130,8 @@ def matches(d: dict, crit: dict) -> bool:
         return False
     attrs = {a.get("name") for a in d.get("attributes") or []}
     if not set(crit.get("merkmale_pflicht") or []) <= attrs:
+        return False
+    if crit.get("kein_eg") and ist_eg(d.get("floor"), d.get("description_title") or d.get("public_title") or ""):
         return False
     text = " ".join(str(d.get(k) or "") for k in ("description_title", "public_title", "description")).lower()
     if any(re.search(r"(?<!\w)" + re.escape(w.lower()), text) for w in crit.get("ausschluss_woerter") or []):

@@ -67,6 +67,6 @@ python -m immosuche --dry-run --html vorschau.html
 
 ## Zeitplan
 
-`.github/workflows/taeglich.yml`: täglich 05:17 UTC (06:17 Uhr im Winter, 07:17 Uhr im Sommer).
+`.github/workflows/taeglich.yml`: täglich um 15:00 Uhr Schweizer Zeit, im Sommer wie im Winter (zwei UTC-Zeitpunkte, der unpassende wird übersprungen).
 Bereits gemeldete Inserate stehen in `state/state.json`, die Kartendaten in `daten.json`;
 beides aktualisiert der Lauf selbst.
