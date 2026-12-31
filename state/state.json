@@ -327,7 +327,7 @@
 "postfach": {},
 "postfach_status": {
 "fehler": "",
-"geprueft": 1798674132.939111,
+"geprueft": 1798749863.9394479,
 "ok": true
 },
 "suchen": {
@@ -1076,7 +1076,10 @@
 "flatfox:86663931",
 "flatfox:86664077",
 "flatfox:86664109",
-"flatfox:86664354"
+"flatfox:86664354",
+"flatfox:86665051",
+"flatfox:86665424",
+"flatfox:86665511"
 ]
 }
 }
